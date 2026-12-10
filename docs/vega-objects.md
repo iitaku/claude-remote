@@ -33,6 +33,10 @@ Session と Requirement は、語として置きません。Task は一続きの
 
 ## 関係
 
+![Vega のオブジェクトと関係](vega-objects.png)
+
+色付きの線は、資格情報の範囲の重なりが Instance を使える人を決めることを示します。同じ関係を Mermaid でも書いておきます。
+
 ```mermaid
 flowchart LR
   User["User"]
