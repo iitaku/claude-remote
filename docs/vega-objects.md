@@ -137,7 +137,7 @@ Instance は Sandbox のバージョンに留められているので、Connecto
 - 共有先、権限の上限、資格情報を変えられるのは、作った人だけです。消せるのは、作った人と Workspace Owner です。
 - 共有先は、その Connector を使える人を表します。3 通りあります。
   - `自分だけ`
-  - `選んだ User`
+  - `選んだ User`。画面では Workspace の User の一覧から選びます。Vega は User の ID で持ち、コマンドや設定ファイルではメールアドレスで書きます。
   - `Workspace の全員`
 - 資格情報の中身は Instance の中に置かれず、Agent からは見えません。Agent が外部サービスに届くとき、Vega が付加します。
 - Connector が届く範囲は、その資格情報で見える範囲です。範囲を絞りたいときは、狭い権限の資格情報で Connector を作り、Sandbox の定義からそれを指します。
@@ -145,6 +145,7 @@ Instance は Sandbox のバージョンに留められているので、Connecto
 - 効く権限は、Workspace の上限、Connector の上限、Sandbox の指定のうち、いちばん狭いものです。
 - Workspace の設定に残るのは、Connector の種類ごとの有効・無効と、権限の上限です。
 - 「資格情報」は Connector の項目の名前（トークンや OAuth の認可）で、独立したオブジェクトではありません。
+- Workspace から抜けた User は、共有先からも外れます。Connector を作った人が抜けたら、その Connector は消えます。続けたいときは、別の人が同じ名前で作り直します。Sandbox の定義は名前で指しているので、直さずに済みます。
 
 ## Instance を起動できる人、使える人
 
@@ -153,7 +154,7 @@ Instance は Sandbox のバージョンに留められているので、Connecto
 - 共有先が `自分だけ` の Connector を指す Sandbox は、事実上その人専用になります。
 - 使える人だけが、シェルをつなぎ、ターンを始められます。共有先は、ターンごとに、ターンを始めた人について確かめます。
 - 共有先から外された人は、その時点でその Instance を使えなくなります。つないでいるシェルは切れ、その人が始めた動いているターンは止まります。中断理由は `Connector の共有先から外された` です。
-- Connector を消すと、それを指している Sandbox から立ち上げた Instance では、その接続が使えなくなります。
+- Connector を消すと、それを指している Sandbox から立ち上げた Instance では、その接続が使えなくなります。動いている Task は、Connector を使うところで失敗します。中断理由の値は足しません。
 - Instance を停止・削除できるのは、作った人と Workspace Owner です。これは使える人とは別の決まりです。
 
 ## Task
@@ -166,6 +167,7 @@ Instance は Sandbox のバージョンに留められているので、Connecto
 | 人が Instance のシェルで Agent Harness を起動する | 指さない | その Instance の Sandbox を記録する | 載っていない |
 
 - シェルで始めた Task は、使った Agent Harness、Model、Skill を Task の記録として残します。Agent の定義が欲しくなったら、Task の画面から、その記録をもとに作ります。
+- シェルで始めた Task の Agent の欄には、Agent Harness の名前（たとえば `Claude Code`）を出します。定義の名前ではないと分かるように見た目を変え、横に「Agent の定義を作る」を置きます。
 - Board に載っていない Task は、ステータスも列も持ちません。操作できるのは始めた本人だけです。Task の一覧から Board に載せられます。
 - Agent の定義が書いた Agent Harness が Sandbox に入っていなければ、Task を動かせません。
 
@@ -216,7 +218,3 @@ Instance は Sandbox のバージョンに留められているので、Connecto
   - Sandbox から Instance を起動できる人が、Connector の共有先の重なりで決まること
   - Connector を消したとき、共有先から外されたときの扱いを、前の決まりの読み替えで済ませていること
   - 止まった Task を再開するとき、同じ Sandbox から立ち上げた Instance に限ること
-- まだ聞いていないこと
-  - 08 の「資格情報を消した」ときの中断理由の値を、Connector に合わせてどう言い換えるか（08 の値の名前を確かめてから）
-  - 共有先 `選んだ User` の書き方（メールアドレスか名前か）
-  - シェルで始めた Task の、Task の画面の Agent の欄の示し方
