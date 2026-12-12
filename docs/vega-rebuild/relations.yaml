@@ -1,0 +1,37 @@
+# オブジェクトと、その関係。仕様（docs/spec.md 1 章）と docs/vega-objects.md の関係の表と図は、ここから生成する。
+#
+# 2026-12-12 の Grill（docs/grill/task-agent-11.md、12.md）の決定で組み直した案。
+# 冒頭の凡例のコメントは、リポジトリの relations.yaml のものをそのまま使う。
+
+objects:
+  - { term: User }
+  - { term: Workspace, container: true }
+  - { term: Task, in: Workspace, caption: 一続きのやり取り }
+  - { term: Agent, in: Workspace, caption: 定義。なくてもよい }
+  - { term: Sandbox, in: Workspace, caption: 定義。環境と制限 }
+  - { term: Instance, in: Workspace, caption: Agent が動く環境 }
+  - { term: Runner, in: Workspace }
+  - { term: Connector, in: Workspace, caption: 種類・資格情報・共有先 }
+  - { term: Storage, in: Workspace, caption: ディレクトリと操作 }
+  - { term: Skill, in: Workspace }
+  - { term: Memory, in: Workspace }
+
+# 「起動するときに固定」「後から付け外しできる」の 2 つの枠はなくす。
+groups: []
+
+relations:
+  - { from: User, to: Workspace, label: 所属する, many: 多対多, diagram: false }
+  - { from: Task, to: Workspace, label: 所属する, many: 多対 1, diagram: false }
+  - { from: Task, to: User, role: 始めた人, label: 始めた人を持つ, many: 多対 1, note: Task のでき方で決まり、後から変わらない }
+  - { from: Task, to: Sandbox, label: 指す, many: 多対 1, note: "名前で指す。バージョンは Task では持たない。`Backlog` にある間は替えられる。人が Instance のシェルで Agent Harness を起動してできた Task は、その Instance の Sandbox を指す" }
+  - { from: Task, to: Instance, label: 動く, many: 多対 0 か 1, note: いま実際に動いている場所。Task が指す Sandbox から立ち上げた Instance に限る。1 つの Instance でいくつ Task を動かすかは、使う人の裁量。再開のときに別の Instance に替えられる }
+  - { from: Task, to: Agent, label: 指す, many: 多対 0 か 1, note: 人が Instance のシェルで Agent Harness を起動してできた Task は、Agent を指さない }
+  - { from: Task, to: Task, role: 親, label: 親を持つ, many: 多対 1, note: サブエージェントの子の Task。Board に載っているかどうかは親と同じ, diagram: false }
+  - { from: Instance, to: Sandbox, label: 立ち上げ元, many: 多対 1, note: Sandbox のあるバージョンから立ち上げる。バージョンを留めるのは Instance である。定義が変わっても、動いている Instance は変わらない }
+  - { from: Instance, to: Runner, label: 載る, many: 多対 1 }
+  - { from: Sandbox, to: Connector, label: 定義に書く, many: 多対多, note: 名前で指す。権限を、Connector の権限の上限の中で付ける }
+  - { from: Sandbox, to: Storage, label: 定義に書く, many: 多対多, note: ディレクトリと操作を書く }
+  - { from: Agent, to: Skill, label: 定義に書く, many: 多対多, note: Workspace の Skill は、どの Instance にも届く。定義には、そのうち使うものを書く }
+  - { from: Agent, to: Memory, label: 定義に書く, many: 多対 0 か 1, note: Skill と同じ }
+  - { from: Connector, to: User, role: 作った人, label: 作った人を持つ, many: 多対 1, note: 共有先、権限の上限、資格情報を変えられるのは、作った人だけ。作った人が Workspace から外れると、Connector は消える }
+  - { from: Connector, to: User, role: 共有先, label: 共有先に入れる, many: 多対多, note: "`自分だけ`、`選んだ User`、`Workspace の全員`。Sandbox から Instance を起動できる人と、その Instance を使える人は、Runner を使える人のうち、Sandbox が指すすべての Connector の共有先に入っている人である", emphasis: true }

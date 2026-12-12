@@ -114,7 +114,7 @@ Instance は Sandbox のバージョンに留められているので、Connecto
 - バージョンを留めるのは Instance です。Task は Sandbox を名前で指し、自分ではバージョンを持ちません。Task が動いているバージョンは、その Instance のバージョンです。
 - Instance を起動するときは、何も指定しなければ最新のバージョンになります。古いバージョンで動かしたいときは、起動するときにバージョンを指定します。
 - Sandbox の定義が変わっても、動いている Instance と Task には何も起きません。新しく起動する Instance だけが新しいバージョンになります。Instance の画面には、新しいバージョンがあることを示します。
-- 定義の変更は「これから」に効き、Connector の変更（共有先、削除）は「いま」に効きます。Connector を定義から外しても、古い Instance では届き続けます。すぐに止めたいときは、Connector の共有先を狭めるか、Connector を消します。
+- 定義の変更は、これから起動する Instance に反映されます。Connector の変更（共有先、削除）は、動いている Instance にもすぐ反映されます。Connector を定義から外しても、古い Instance では届き続けます。すぐに止めたいときは、Connector の共有先を狭めるか、Connector を消します。
 
 ### 個人用の Sandbox
 
@@ -142,7 +142,7 @@ Instance は Sandbox のバージョンに留められているので、Connecto
 - 資格情報の中身は Instance の中に置かれず、Agent からは見えません。Agent が外部サービスに届くとき、Vega が付加します。
 - Connector が届く範囲は、その資格情報で見える範囲です。範囲を絞りたいときは、狭い権限の資格情報で Connector を作り、Sandbox の定義からそれを指します。
 - 権限の上限（read / read-write）は、その資格情報で何をさせてよいかを、作った人が決めるものです。Sandbox の定義は、その中で狭められるだけです。
-- 効く権限は、Workspace の上限、Connector の上限、Sandbox の指定のうち、いちばん狭いものです。
+- Agent が実際に使える権限は、Workspace の上限、Connector の上限、Sandbox の指定のうち、いちばん狭いものです。
 - Workspace の設定に残るのは、Connector の種類ごとの有効・無効と、権限の上限です。
 - 「資格情報」は Connector の項目の名前（トークンや OAuth の認可）で、独立したオブジェクトではありません。
 - Workspace から抜けた User は、共有先からも外れます。Connector を作った人が抜けたら、その Connector は消えます。続けたいときは、別の人が同じ名前で作り直します。Sandbox の定義は名前で指しているので、直さずに済みます。

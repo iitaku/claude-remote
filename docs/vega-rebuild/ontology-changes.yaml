@@ -1,0 +1,78 @@
+# terms.yaml と enums.yaml に入れる変更。2026-12-12 の Grill（task-agent-11.md、12.md）の決定による。
+# 丸ごとの置き換えではなく、変える項目だけを書いている。id が同じ項目は、中身をこの内容に替える。
+# relations.yaml は、隣の relations.yaml で丸ごと置き換える。
+
+terms:
+  replace:
+    - id: connector
+      term: Connector
+      definition: Agent を外部サービスにつなぐ、設定済みの接続。名前、種類、資格情報 1 つ、共有先、権限の上限を持つ。Workspace の User が作り、Sandbox の定義が名前で指す。Workspace に、同じ種類の Connector を複数置ける。
+      enum: connector-kind
+      enum_lead: 種類は
+      spec: 詳細は 3.10
+      manual: 詳細は [Connector](./connector.md)
+    - id: sandbox
+      term: Sandbox
+      definition: Agent が動く環境と、その制限の記述。コンテナイメージ、機器上のファイルとネットワークの制限、Connector、Storage を書く。Workspace のリポジトリに置き、User が共同で作成・変更する。
+      spec: 詳細は 3.13
+      manual: 詳細は [Sandbox](./sandbox.md)
+    - id: instance
+      term: Instance
+      definition: Sandbox のあるバージョンから、Runner の上に立ち上げた環境。名前と、作った人を持つ。届く Connector と Storage は、立ち上げ元の Sandbox のバージョンで決まり、起動した後に変わらない。使える人は、載っている Runner を使えて、Sandbox が指すすべての Connector の共有先に入っている人である。人はシェルをつなぎ、Task の Agent はその中で動く。
+      spec: 詳細は 3.14
+      manual: 詳細は [Instance](./instance.md)
+      avoid: [実体, インスタンス]
+    - id: credential
+      term: 資格情報
+      definition: Connector が持つ、外部サービスに届くときに使うアクセストークンや認可。Connector を作った人が設定する。Agent からは見えない。
+      spec: 詳細は 3.10
+      manual: 詳細は [Connector](./connector.md)
+      avoid: [Workspace の資格情報, 人の資格情報, 個人の資格情報, 資格情報の範囲]
+  add:
+    # 「環境にかかわる語」の group に、credential の後ろへ足す
+    - id: connector-share
+      term: 共有先
+      definition: Connector が持つ、その Connector を使える人の指定。作った人が決める。Sandbox が指すすべての Connector の共有先に入っている人が、その Sandbox から Instance を起動でき、できた Instance を使える。
+      enum: connector-share
+      enum_lead: 値は
+      spec: 詳細は 3.10
+      manual: 詳細は [Connector](./connector.md)
+      avoid: [範囲（Connector）, Connector の範囲]
+    - id: connector-permission-ceiling
+      term: 権限の上限
+      definition: Connector が持つ、その資格情報でさせてよい操作の上限。作った人が決める。Sandbox の定義は、その中で権限を付ける。Agent が実際に使える権限は、Workspace の上限、Connector の権限の上限、Sandbox の定義が付けた権限のうち、いちばん狭いものである。
+      enum: connector-permission
+      enum_lead: 値は
+      spec: 詳細は 3.10
+      manual: 詳細は [Connector](./connector.md)
+  check:
+    # 決定に照らして、文を確かめる項目。直し方は決めていない
+    - id: task
+      why: Task が Sandbox を 1 つ指すことを、定義に入れるかどうか。関係は relations.yaml にある
+    - id: version
+      why: "「`名前` だけの指定は、Task が動き出すときのメインのブランチの中身を使う」とある。Sandbox では、バージョンが決まるのは Instance を起動するときである"
+    - id: knowledge-scope
+      why: 「範囲（知識）」は残す。Connector の「共有先」とは別の語である
+
+enums:
+  replace:
+    # id を替える。credential-scope は、資格情報がオブジェクトでなくなったので使わない
+    - old_id: credential-scope
+      id: connector-share
+      name: Connector の共有先
+      ts: { type: ConnectorShare, labels: CONNECTOR_SHARE_LABEL }
+      values:
+        - { id: own, label: 自分だけ, definition: 作った本人だけが使える }
+        - { id: selected, label: 選んだ User, definition: 作った本人と、作った人が Workspace の User の一覧から選んだ User が使える }
+        - { id: workspace, label: Workspace の全員, definition: Workspace の User 全員が使える }
+  replace_values:
+    - enum: stop-kind
+      old_id: credential-scope-removed
+      value: { id: connector-share-removed, label: Connector の共有先から外された }
+  check:
+    - enum: failure-kind
+      value: secrets
+      why: "表記は「必要な資格情報がなかった」。Connector が消されて、Agent が Connector を使うところで失敗したときに、この値を使うかどうかを決めていない"
+    - enum: stop-kind
+      value: user-removed
+      why: 変えない。Workspace から外れた User が始めたターンは、この値で止まる。その User が作った Connector は消える
